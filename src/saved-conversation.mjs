@@ -2,12 +2,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-function stateFile(sessionId, suffix) {
+export function stateFile(sessionId, suffix) {
   const stateRoot = process.env.XDG_STATE_HOME || path.join(os.homedir(), ".local/state");
   return path.join(stateRoot, "wellkept", `${sessionId.replaceAll(/[^A-Za-z0-9_-]/g, "_")}${suffix}`);
 }
 
-function writePrivately(file, text) {
+export function writePrivately(file, text) {
   fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
   const temporary = `${file}.${process.pid}`;
   fs.writeFileSync(temporary, text, { mode: 0o600 });

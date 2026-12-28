@@ -6,6 +6,7 @@ import { parseArgs } from "node:util";
 import { restoredContext } from "../src/restored-context.mjs";
 import { holdText, saveConversation, takeHeldText } from "../src/saved-conversation.mjs";
 import { scanTranscript } from "../src/scan-transcript.mjs";
+import { startRestore } from "../src/unfinished-restore.mjs";
 
 const HELP = `usage: wellkept COMMAND --harness claude|codex|grok [options]
 
@@ -39,8 +40,9 @@ function readTranscript(harness, sessionId, input) {
 }
 
 function textToRestore({ harness, parts, budget, launch }, sessionId, input) {
+  const finishRestore = startRestore(sessionId, parts);
   const conversation = readTranscript(harness, sessionId, input);
-  return restoredContext({
+  const text = restoredContext({
     sessionId,
     conversation,
     compactions: conversation.compactions + COMPACTIONS_NOT_YET_WRITTEN[harness],
@@ -48,6 +50,8 @@ function textToRestore({ harness, parts, budget, launch }, sessionId, input) {
     budget: budget && Number(budget),
     launchCommand: launch,
   });
+  finishRestore();
+  return text;
 }
 
 const COMMANDS = {
