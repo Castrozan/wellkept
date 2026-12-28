@@ -15,7 +15,7 @@ function restoredWords(exchanges, file, budget) {
 message outranks an earlier one, and what they dropped stays dropped. This file holds every message in full, each after
 the reply of yours it answered: ${file}
 Search it before you reopen a decision, propose something again or say you do not know. Name it as required reading in
-any handoff you write.`,
+any handoff you write. When \`.deep-work/\` holds this task, re-read it before you continue.`,
     ...openingAndLatest(messages, budget),
   ].join("\n");
 }
