@@ -1,0 +1,6 @@
+{
+  "name": "wellkept",
+  "version": "0.1.0",
+  "description": "Keeps what the user said and agreed to when a coding agent's context is compacted.",
+  "author": { "name": "Castrozan" }
+}

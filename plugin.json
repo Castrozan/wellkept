@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "wellkept",
+  "version": "0.1.0",
+  "description": "Keeps what the user said and agreed to when a coding agent's context is compacted.",
+  "author": { "name": "Castrozan", "url": "https://github.com/Castrozan" },
+  "repository": "https://github.com/Castrozan/wellkept",
+  "license": "MIT",
+  "keywords": ["memory", "compaction", "hooks"],
+  "extensions": { "com.openai": { "interface": { "displayName": "Wellkept" }, "hooks": "./hooks/codex.json" } }
+}

@@ -1,0 +1,5 @@
+{
+  "name": "wellkept",
+  "owner": { "name": "Castrozan" },
+  "plugins": [{ "name": "wellkept", "source": "./", "description": "Keeps what the user said and agreed to across compactions." }]
+}
