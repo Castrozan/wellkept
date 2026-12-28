@@ -1,1 +1,0 @@
-{"does":"The status bar shows nothing from Wellkept while it works, only a red text when a restore after a compaction did not finish. It rates no session by tokens, compactions or repeated reads: what a compaction loses now mostly comes back, and session quality was never measured.","paths":["src/unfinished-restore.mjs","adapters/pi.mjs","bin/wellkept.mjs"]}

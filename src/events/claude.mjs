@@ -36,9 +36,11 @@ function claudeUserWords(record) {
 
 export function claudeEvents(line) {
   const mayHoldUserWords = line.includes('"origin"') || line.includes("<command-args>");
-  if (!mayHoldUserWords && !line.includes('"type":"assistant"')) return [];
+  const isCompaction = line.includes('"subtype":"compact_boundary"');
+  if (!isCompaction && !mayHoldUserWords && !line.includes('"type":"assistant"')) return [];
   const record = JSON.parse(line);
   if (record.isSidechain) return [];
+  if (record.type === "system" && record.subtype === "compact_boundary") return [{ compaction: true }];
   const userWords = mayHoldUserWords && claudeUserWords(record);
   if (userWords) return [{ userWords }];
   const reply = claudeReply(record);

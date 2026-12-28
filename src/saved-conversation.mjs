@@ -43,3 +43,12 @@ export function loadSeen(sessionId) {
 export function saveSeen(sessionId, seen) {
   writePrivately(stateFile(sessionId, ".json"), JSON.stringify(seen));
 }
+
+export function saveCompactions(sessionId, compactions) {
+  writePrivately(stateFile(sessionId, ".compactions"), `${compactions}\n`);
+}
+
+export function savedCompactions(sessionId) {
+  const file = stateFile(sessionId, ".compactions");
+  return fs.existsSync(file) ? Number(fs.readFileSync(file, "utf8")) : 0;
+}

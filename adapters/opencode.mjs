@@ -1,6 +1,6 @@
 import { conversationFrom } from "../src/exchanges.mjs";
 import { restoredContext } from "../src/restored-context.mjs";
-import { loadSeen, saveConversation, saveSeen } from "../src/saved-conversation.mjs";
+import { loadSeen, saveCompactions, saveConversation, savedCompactions, saveSeen } from "../src/saved-conversation.mjs";
 import { startRestore } from "../src/unfinished-restore.mjs";
 
 function spoken(message) {
@@ -23,38 +23,45 @@ async function remember(context, sessionID) {
   return conversation;
 }
 
-async function restore(context, sessionID) {
-  const finishRestore = startRestore(sessionID, "all");
-  const text = restoredContext({
-    sessionId: sessionID,
-    conversation: await remember(context, sessionID),
-    parts: ["words", "proposals"],
-  });
-  if (text) await context.session.synthetic({ sessionID, text, delivery: "steer", resume: false });
-  finishRestore();
-}
-
 function report(error) {
   console.error(`Wellkept: ${error.message}`);
 }
 
-const HANDLERS = { "session.compaction.ended": restore, "session.execution.succeeded": remember };
-
-export default {
-  id: "wellkept",
-  async setup(context) {
-    await context.session.hook("compaction", ({ sessionID }) => remember(context, sessionID).catch(report));
-    const controller = new AbortController();
-    const events = (async () => {
-      for await (const event of context.event.subscribe({ signal: controller.signal })) {
-        await HANDLERS[event.type]?.(context, event.data.sessionID).catch(report);
-      }
-    })().catch((error) => {
-      if (!controller.signal.aborted) report(error);
+export function wellkeptForOpenCode({ launchCommand } = {}) {
+  async function restore(context, sessionID) {
+    const compactions = savedCompactions(sessionID) + 1;
+    saveCompactions(sessionID, compactions);
+    const finishRestore = startRestore(sessionID, "all");
+    const text = restoredContext({
+      sessionId: sessionID,
+      conversation: await remember(context, sessionID),
+      compactions,
+      parts: ["words", "proposals"],
+      launchCommand,
     });
-    return async () => {
-      controller.abort();
-      await events;
-    };
-  },
-};
+    if (text) await context.session.synthetic({ sessionID, text, delivery: "steer", resume: false });
+    finishRestore();
+  }
+
+  const handlers = { "session.compaction.ended": restore, "session.execution.succeeded": remember };
+  return {
+    id: "wellkept",
+    async setup(context) {
+      await context.session.hook("compaction", ({ sessionID }) => remember(context, sessionID).catch(report));
+      const controller = new AbortController();
+      const events = (async () => {
+        for await (const event of context.event.subscribe({ signal: controller.signal })) {
+          await handlers[event.type]?.(context, event.data.sessionID).catch(report);
+        }
+      })().catch((error) => {
+        if (!controller.signal.aborted) report(error);
+      });
+      return async () => {
+        controller.abort();
+        await events;
+      };
+    },
+  };
+}
+
+export default wellkeptForOpenCode();

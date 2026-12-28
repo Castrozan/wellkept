@@ -1,6 +1,7 @@
 import { conversationFrom } from "../src/exchanges.mjs";
 import { restoredContext } from "../src/restored-context.mjs";
 import { saveConversation } from "../src/saved-conversation.mjs";
+import { painted, sessionStatus } from "../src/session-level.mjs";
 
 function spoken({ type, message }) {
   if (type !== "message" || !["user", "assistant"].includes(message?.role)) return [];
@@ -13,22 +14,38 @@ function spoken({ type, message }) {
   return [{ role, text }];
 }
 
-function showFailure({ hasUI, ui }, failed) {
-  if (hasUI) ui.setStatus("wellkept", failed ? ui.theme.fg("error", "wellkept: not restored") : undefined);
+function countCompactions(sessionManager) {
+  return sessionManager.getBranch().filter(({ type }) => type === "compaction").length;
 }
 
-export default function wellkeptForPi(pi) {
-  pi.on("agent_settled", (_event, { sessionManager }) => {
-    saveConversation(sessionManager.getSessionId(), conversationFrom(sessionManager.getBranch().flatMap(spoken)));
-  });
-  pi.on("session_compact", (_event, context) => {
-    showFailure(context, true);
-    const text = restoredContext({
-      sessionId: context.sessionManager.getSessionId(),
-      conversation: conversationFrom(context.sessionManager.getBranch().flatMap(spoken)),
-      parts: ["words", "proposals"],
-    });
-    if (text) pi.sendMessage({ customType: "wellkept", content: text, display: false }, { deliverAs: "steer" });
-    showFailure(context, false);
-  });
+function showStatus({ hasUI, ui, sessionManager }) {
+  if (!hasUI) return;
+  const status = sessionStatus(sessionManager.getSessionId(), countCompactions(sessionManager));
+  ui.setStatus("wellkept", status.map(painted).join(" "));
 }
+
+export function wellkeptForPi({ launchCommand } = {}) {
+  return (pi) => {
+    pi.on("session_start", (_event, context) => showStatus(context));
+    pi.on("agent_settled", (_event, context) => {
+      const { sessionManager } = context;
+      saveConversation(sessionManager.getSessionId(), conversationFrom(sessionManager.getBranch().flatMap(spoken)));
+      showStatus(context);
+    });
+    pi.on("session_compact", (_event, context) => {
+      const { hasUI, ui, sessionManager } = context;
+      if (hasUI) ui.setStatus("wellkept", painted({ text: "wellkept: not restored", color: "red" }));
+      const text = restoredContext({
+        sessionId: sessionManager.getSessionId(),
+        conversation: conversationFrom(sessionManager.getBranch().flatMap(spoken)),
+        compactions: countCompactions(sessionManager),
+        parts: ["words", "proposals"],
+        launchCommand,
+      });
+      if (text) pi.sendMessage({ customType: "wellkept", content: text, display: false }, { deliverAs: "steer" });
+      showStatus(context);
+    });
+  };
+}
+
+export default wellkeptForPi();

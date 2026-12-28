@@ -8,11 +8,12 @@ import { grokEvents } from "./events/grok.mjs";
 
 const CHUNK_BYTES = 16 * 1024 * 1024;
 const NEWLINE = 10;
-const EMPTY_STATE = { offset: 0, lastReply: "", exchanges: [] };
+const EMPTY_STATE = { offset: 0, compactions: 0, lastReply: "", exchanges: [] };
 
 const EVENT_READERS = { claude: claudeEvents, codex: codexEvents, grok: grokEvents };
 
 function applyEvent(state, event) {
+  if (event.compaction) return { ...state, compactions: state.compactions + 1 };
   if (event.reply) return { ...state, lastReply: event.reply };
   return withUserWords(state, event.userWords);
 }
@@ -26,7 +27,7 @@ function statePath(transcriptPath) {
 function loadState(file) {
   try {
     const state = JSON.parse(fs.readFileSync(file, "utf8"));
-    return state.exchanges ? state : EMPTY_STATE;
+    return state.exchanges && Number.isInteger(state.compactions) ? state : EMPTY_STATE;
   } catch {
     return EMPTY_STATE;
   }
