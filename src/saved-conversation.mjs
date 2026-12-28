@@ -34,3 +34,12 @@ export function takeHeldText(sessionId) {
   fs.rmSync(file);
   return text;
 }
+
+export function loadSeen(sessionId) {
+  const file = stateFile(sessionId, ".json");
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : { messages: [], compactions: 0 };
+}
+
+export function saveSeen(sessionId, seen) {
+  writePrivately(stateFile(sessionId, ".json"), JSON.stringify(seen));
+}
