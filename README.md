@@ -18,8 +18,6 @@ Wellkept keeps what you said, and what you agreed to, when a coding agent's cont
 An agent that compacts its context forgets, and does not get it back. If you answered "yes, do it", the summary may keep
 the "yes" and lose the plan. Wellkept copies both from the transcript and puts them back, without calling a model.
 
-DEMO
-
 ## Install
 
 Requires Node.js 22 or later as `node`. There is nothing else to install.
@@ -87,7 +85,8 @@ For OpenCode and Pi, clone this repository and add one file to the harness's plu
 export { default } from "/path/to/wellkept/adapters/opencode.mjs";
 ```
 
-`bin/wellkept.mjs --help` lists the commands behind every hook.
+`bin/wellkept.mjs --help` lists the commands behind every hook. The plugin also carries one skill, `deep-work`, which
+keeps the state of long work on disk.
 
 Claude Code was checked from install to restored text in a live session. In Codex the install was checked, and the hook
 against a past transcript. Messages sent through `claude -p` are not saved, because the transcript does not mark them as
