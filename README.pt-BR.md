@@ -42,8 +42,21 @@ codex plugin marketplace add Castrozan/wellkept
 codex plugin add wellkept@wellkept
 ```
 
-Revise e confie nos hooks quando solicitado, depois inicie uma nova sessão. Para OpenCode, Pi e Grok Build, veja
-[Agentes](#agentes).
+Revise e confie nos hooks quando solicitado, depois inicie uma nova sessão.
+
+### OpenCode e Pi
+
+Clone este repositório e adicione um arquivo à pasta de plugins ou extensões do seu agente:
+
+```js
+export { default } from "/caminho/para/wellkept/adapters/opencode.mjs";
+```
+
+No Pi, termine o caminho com `adapters/pi.mjs`.
+
+### Grok Build
+
+Não há plugin para ele. `bin/wellkept.mjs --help` lista os comandos para executar nos seus próprios hooks.
 
 ## Como funciona
 
@@ -66,37 +79,14 @@ flowchart LR
 
 | # | Quando | O que acontece |
 | --- | --- | --- |
-| 1 | Depois de cada turno | Suas mensagens e as respostas em volta delas são salvas em `~/.local/state/wellkept/SESSION.md` |
-| 2 | Depois de uma compactação | Suas mensagens voltam ao agente, com prioridade para as primeiras e as últimas, até 6.500 caracteres |
-| 3 | Depois de uma compactação | Respostas que você respondeu em até 120 caracteres voltam com a sua resposta, até 30.000 caracteres |
-| 4 | A partir da oitava compactação | Com `--launch`, o agente é instruído a passar o trabalho para uma nova sessão |
-| 5 | Na barra de status | Um nível, `sharp`, `ok`, `fading` ou `dumb`, a partir de tokens, compactações e leituras repetidas |
+| 1 | Depois de cada turno | Suas mensagens e as respostas em volta delas são salvas em um arquivo na sua máquina |
+| 2 | Depois de uma compactação | Suas mensagens voltam ao agente |
+| 3 | Depois de uma compactação | Voltam também as respostas que você respondeu brevemente, como um plano aceito com "sim" |
 
-As linhas 4 e 5 ficam desligadas até você conectá-las: adicione `--launch COMANDO` ao hook de restore, ou execute
-`src/status-segment.mjs` na sua linha de status.
+Em uma sessão longa, as primeiras e as últimas mensagens voltam antes, e o agente é informado de onde encontrar o resto.
+Execuções por script com `claude -p` não são cobertas.
 
-## Agentes
-
-| # | Agente | Como se conecta | Bom saber |
-| --- | --- | --- | --- |
-| 1 | Claude Code | O plugin acima | Um hook leva 10.000 caracteres, então as propostas ficam com 9.000 |
-| 2 | Codex | O plugin acima | O Codex já guarda as suas mensagens, mas não as respostas |
-| 3 | Grok Build | `hold` em `PostCompact`, `deliver` em `PostToolUse` | O texto chega com o próximo resultado de ferramenta |
-| 4 | OpenCode | `adapters/opencode.mjs` | O texto chega antes da próxima chamada ao modelo |
-| 5 | Pi | `adapters/pi.mjs` | O texto chega antes da próxima chamada ao modelo |
-
-Para OpenCode e Pi, clone este repositório e adicione um arquivo à pasta de plugins ou extensões do agente:
-
-```js
-export { default } from "/caminho/para/wellkept/adapters/opencode.mjs";
-```
-
-`bin/wellkept.mjs --help` lista os comandos por trás de cada hook. O plugin também traz uma skill, `deep-work`, que guarda
-em disco o estado de trabalhos longos.
-
-O Claude Code foi verificado da instalação ao texto restaurado, em uma sessão real. No Codex foram verificados a
-instalação e o hook sobre uma transcrição antiga. Mensagens enviadas por `claude -p` não são salvas, porque a
-transcrição não as marca como suas.
+O plugin também traz a `deep-work`, uma skill que guarda em disco o estado de trabalhos longos.
 
 ## O que foi medido
 
@@ -107,8 +97,8 @@ Em sessões antigas do Claude Code de um único usuário, por comparação de te
 | 1 | Fatos das primeiras mensagens, depois de 8 compactações, 8 sessões | 11% | 85% |
 | 2 | Detalhes exatos de propostas aceitas, na última compactação, 45 sessões | 27% | 77% |
 
-Os 11% vêm de um questionário respondido por um modelo pequeno. Não foi medido se os agentes também trabalham melhor, nem
-qualquer outro agente.
+Os 11% vêm de um questionário respondido por um modelo pequeno. Não foi medido se os agentes também trabalham melhor. Só o
+Claude Code foi testado em uma sessão real.
 
 ## Privacidade
 
