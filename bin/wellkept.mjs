@@ -20,10 +20,9 @@ Each command reads a hook's JSON from stdin.
 options:
   --parts words,proposals   words: the user's messages. proposals: the replies the user answered briefly
   --budget CHARACTERS       size of each part, instead of 6500 for words and 30000 for proposals
-  --launch COMMAND          from the eighth compaction on, tell the agent to hand off to a session started with this
   --json EVENT              print as the additionalContext of this hook event
 `;
-const COMPACTIONS_NOT_YET_WRITTEN = { claude: 1, codex: 0, grok: 0 };
+const HARNESSES = ["claude", "codex", "grok"];
 
 function grokTranscript(sessionId) {
   const sessions = path.join(process.env.GROK_HOME || path.join(os.homedir(), ".grok"), "sessions");
@@ -39,16 +38,14 @@ function readTranscript(harness, sessionId, input) {
   return scanTranscript(harness, file);
 }
 
-function textToRestore({ harness, parts, budget, launch }, sessionId, input) {
+function textToRestore({ harness, parts, budget }, sessionId, input) {
   const finishRestore = startRestore(sessionId, parts);
   const conversation = readTranscript(harness, sessionId, input);
   const text = restoredContext({
     sessionId,
     conversation,
-    compactions: conversation.compactions + COMPACTIONS_NOT_YET_WRITTEN[harness],
     parts: parts.split(","),
     budget: budget && Number(budget),
-    launchCommand: launch,
   });
   finishRestore();
   return text;
@@ -69,7 +66,6 @@ const { positionals, values } = parseArgs({
     harness: { type: "string" },
     parts: { type: "string", default: "words,proposals" },
     budget: { type: "string" },
-    launch: { type: "string" },
     json: { type: "string" },
     help: { type: "boolean", short: "h" },
   },
@@ -79,7 +75,7 @@ if (values.help) {
   process.exit(0);
 }
 const command = COMMANDS[positionals[0]];
-if (!command || !(values.harness in COMPACTIONS_NOT_YET_WRITTEN)) {
+if (!command || !HARNESSES.includes(values.harness)) {
   process.stderr.write(HELP);
   process.exit(2);
 }

@@ -10,9 +10,7 @@ function spokenEvent({ type, message, item }) {
 }
 
 export function codexEvents(line) {
-  const isCompaction = line.includes('"type":"compacted"');
-  if (!isCompaction && !SPOKEN.test(line)) return [];
+  if (!SPOKEN.test(line)) return [];
   const record = JSON.parse(line);
-  if (record.type === "compacted") return [{ compaction: true }];
   return record.type === "event_msg" ? spokenEvent(record.payload) : [];
 }

@@ -37,7 +37,7 @@ export function takeHeldText(sessionId) {
 
 export function loadSeen(sessionId) {
   const file = stateFile(sessionId, ".json");
-  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : { messages: [], compactions: 0 };
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : { messages: [] };
 }
 
 export function saveSeen(sessionId, seen) {

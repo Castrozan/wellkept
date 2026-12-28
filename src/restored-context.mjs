@@ -1,4 +1,3 @@
-import { declineLevel } from "./decline-level.mjs";
 import { saveConversation } from "./saved-conversation.mjs";
 import { openingAndLatest, withoutMiddle } from "./shortened-text.mjs";
 
@@ -34,23 +33,13 @@ earlier one.
   ].join("\n");
 }
 
-function handoffOrder(compactions, launchCommand) {
-  return `This session was compacted ${compactions} times and now loses more than it keeps. The user wants work that remains moved
-to a fresh session without being asked. Finish the step in hand and wait for your own jobs and agents. If nothing is
-left then, or the user is waiting for an answer here, stay and launch nothing. Otherwise write a handoff under
-~/.local/state/handoffs/ with the goal, decisions, exact values, what exists and what is left, checked against the files
-and not recalled. Start it with \`${launchCommand}\`, tell the user where the work went, and stop.`;
-}
-
-export function restoredContext({ sessionId, conversation, compactions, parts, budget, launchCommand }) {
+export function restoredContext({ sessionId, conversation, parts, budget }) {
   const { exchanges } = conversation;
   if (!exchanges.length) return "";
   const file = saveConversation(sessionId, conversation);
-  const isDumb = declineLevel({ compactions })?.name === "dumb";
   return [
     parts.includes("words") && restoredWords(exchanges, file, budget ?? WORDS_BUDGET),
     parts.includes("proposals") && answeredProposals(exchanges, budget ?? PROPOSALS_BUDGET),
-    parts.includes("words") && launchCommand && isDumb && handoffOrder(compactions, launchCommand),
   ]
     .filter(Boolean)
     .join("\n\n");

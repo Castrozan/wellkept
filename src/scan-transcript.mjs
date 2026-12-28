@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { rememberCall } from "./decline-level.mjs";
 import { withUserWords } from "./exchanges.mjs";
 import { claudeEvents } from "./events/claude.mjs";
 import { codexEvents } from "./events/codex.mjs";
@@ -9,15 +8,13 @@ import { grokEvents } from "./events/grok.mjs";
 
 const CHUNK_BYTES = 16 * 1024 * 1024;
 const NEWLINE = 10;
-const EMPTY_STATE = { offset: 0, compactions: 0, recentCalls: [], lastReply: "", exchanges: [] };
+const EMPTY_STATE = { offset: 0, lastReply: "", exchanges: [] };
 
 const EVENT_READERS = { claude: claudeEvents, codex: codexEvents, grok: grokEvents };
 
 function applyEvent(state, event) {
-  if (event.compaction) return { ...state, compactions: state.compactions + 1, recentCalls: [] };
   if (event.reply) return { ...state, lastReply: event.reply };
-  if (event.userWords) return withUserWords(state, event.userWords);
-  return { ...state, recentCalls: rememberCall(state.recentCalls, event.readKey) };
+  return withUserWords(state, event.userWords);
 }
 
 function statePath(transcriptPath) {

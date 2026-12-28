@@ -13,23 +13,22 @@ function spoken({ type, message }) {
   return [{ role, text }];
 }
 
-export function wellkeptForPi({ launchCommand } = {}) {
-  return (pi) => {
-    pi.on("agent_settled", (_event, { sessionManager }) => {
-      saveConversation(sessionManager.getSessionId(), conversationFrom(sessionManager.getBranch().flatMap(spoken)));
-    });
-    pi.on("session_compact", (_event, { sessionManager }) => {
-      const entries = sessionManager.getBranch();
-      const text = restoredContext({
-        sessionId: sessionManager.getSessionId(),
-        conversation: conversationFrom(entries.flatMap(spoken)),
-        compactions: entries.filter(({ type }) => type === "compaction").length,
-        parts: ["words", "proposals"],
-        launchCommand,
-      });
-      if (text) pi.sendMessage({ customType: "wellkept", content: text, display: false }, { deliverAs: "steer" });
-    });
-  };
+function showFailure({ hasUI, ui }, failed) {
+  if (hasUI) ui.setStatus("wellkept", failed ? ui.theme.fg("error", "wellkept: not restored") : undefined);
 }
 
-export default wellkeptForPi();
+export default function wellkeptForPi(pi) {
+  pi.on("agent_settled", (_event, { sessionManager }) => {
+    saveConversation(sessionManager.getSessionId(), conversationFrom(sessionManager.getBranch().flatMap(spoken)));
+  });
+  pi.on("session_compact", (_event, context) => {
+    showFailure(context, true);
+    const text = restoredContext({
+      sessionId: context.sessionManager.getSessionId(),
+      conversation: conversationFrom(context.sessionManager.getBranch().flatMap(spoken)),
+      parts: ["words", "proposals"],
+    });
+    if (text) pi.sendMessage({ customType: "wellkept", content: text, display: false }, { deliverAs: "steer" });
+    showFailure(context, false);
+  });
+}

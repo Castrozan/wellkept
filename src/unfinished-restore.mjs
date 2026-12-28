@@ -13,6 +13,14 @@ export function startRestore(sessionId, part) {
   return () => fs.rmSync(marker, { force: true });
 }
 
+function failedFrom(marker) {
+  try {
+    return Number(fs.readFileSync(marker, "utf8"));
+  } catch {
+    return Infinity;
+  }
+}
+
 export function restoreFailed(sessionId) {
   const prefix = stateFile(sessionId, ".");
   const directory = path.dirname(prefix);
@@ -20,5 +28,5 @@ export function restoreFailed(sessionId) {
   return fs
     .readdirSync(directory)
     .filter((name) => name.startsWith(path.basename(prefix)) && name.endsWith(MARKER))
-    .some((name) => Number(fs.readFileSync(path.join(directory, name), "utf8")) <= now());
+    .some((name) => failedFrom(path.join(directory, name)) <= now());
 }
