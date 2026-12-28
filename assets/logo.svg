@@ -1,0 +1,26 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="112"
+  height="112"
+  viewBox="0 0 112 112"
+  fill="none"
+  role="img"
+  aria-labelledby="title"
+>
+  <title id="title">Wellkept</title>
+  <path
+    d="M34 6H78C87.941 6 96 14.059 96 24V104L56 84L16 104V24C16 14.059 24.059 6 34 6Z"
+    fill="#081725"
+    stroke="#6DE2C7"
+    stroke-width="2"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M31 30L41 64L56 43L71 64L81 30"
+    stroke="#6DE2C7"
+    stroke-width="7"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="56" cy="27" r="5" fill="#E6B76A" />
+</svg>

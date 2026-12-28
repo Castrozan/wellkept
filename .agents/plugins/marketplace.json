@@ -1,0 +1,5 @@
+{
+  "name": "wellkept",
+  "interface": { "displayName": "Wellkept" },
+  "plugins": [{ "name": "wellkept", "source": { "source": "local", "path": "./" } }]
+}
