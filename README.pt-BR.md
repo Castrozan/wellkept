@@ -18,9 +18,9 @@ O Wellkept guarda o que você disse, e o que você aceitou, quando o contexto de
 Um agente que compacta o contexto esquece, e não recupera. Se você respondeu "sim, pode fazer", o resumo pode guardar o
 "sim" e perder o plano. O Wellkept copia os dois da transcrição e os devolve, sem chamar nenhum modelo.
 
-![Sessão do Claude Code: um plano é aceito, o contexto é compactado e o Wellkept devolve o plano e a resposta](https://raw.githubusercontent.com/Castrozan/wellkept/9932c7be300893a4b3d6ea9b25cda937871fefb6/wellkept-demo.gif)
+![Sessão do Claude Code: um plano é aceito, o contexto é compactado e o Wellkept devolve o plano e a resposta](https://raw.githubusercontent.com/Castrozan/wellkept/ec1dd53f08fdcc18eb34df2951134b01bd00d803/wellkept-demo.gif)
 
-Uma sessão real do Claude Code, encurtada e redesenhada. O bloco destacado vai para o agente e normalmente não aparece.
+Uma sessão gravada do Claude Code, em inglês. As esperas foram encurtadas, os avisos da conta foram ocultados e a caixa dourada foi acrescentada.
 
 [Assista ao filme narrado, em inglês](https://github.com/user-attachments/assets/a88b15d7-7c35-4272-98cb-22b4e6e87a97)
 
