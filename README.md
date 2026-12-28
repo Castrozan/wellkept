@@ -18,6 +18,12 @@ Wellkept keeps what you said, and what you agreed to, when a coding agent's cont
 An agent that compacts its context forgets, and does not get it back. If you answered "yes, do it", the summary may keep
 the "yes" and lose the plan. Wellkept copies both from the transcript and puts them back, without calling a model.
 
+![Claude Code session: a plan is accepted, the context is compacted, and Wellkept puts the plan and the answer back](https://raw.githubusercontent.com/Castrozan/wellkept/9932c7be300893a4b3d6ea9b25cda937871fefb6/wellkept-demo.gif)
+
+A real Claude Code session, shortened and redrawn. The highlighted block goes to the agent and is not normally shown.
+
+[Watch the narrated film](https://github.com/Castrozan/wellkept/releases/download/v0.1.0/wellkept-film.mp4) (41 seconds)
+
 ## Install
 
 Requires Node.js 22 or later as `node`. There is nothing else to install.
