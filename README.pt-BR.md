@@ -22,7 +22,7 @@ Um agente que compacta o contexto esquece, e não recupera. Se você respondeu "
 
 Uma sessão real do Claude Code, encurtada e redesenhada. O bloco destacado vai para o agente e normalmente não aparece.
 
-[Assista ao filme narrado](https://github.com/Castrozan/wellkept/releases/download/v0.1.0/wellkept-film.mp4) (41 segundos, em inglês)
+[Assista ao filme narrado, em inglês](https://github.com/user-attachments/assets/a88b15d7-7c35-4272-98cb-22b4e6e87a97)
 
 ## Instalação
 

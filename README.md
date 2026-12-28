@@ -22,7 +22,7 @@ the "yes" and lose the plan. Wellkept copies both from the transcript and puts t
 
 A real Claude Code session, shortened and redrawn. The highlighted block goes to the agent and is not normally shown.
 
-[Watch the narrated film](https://github.com/Castrozan/wellkept/releases/download/v0.1.0/wellkept-film.mp4) (41 seconds)
+[Watch the narrated film](https://github.com/user-attachments/assets/a88b15d7-7c35-4272-98cb-22b4e6e87a97)
 
 ## Install
 
