@@ -41,9 +41,8 @@ function handoffWarning(compactions, launchCommand) {
       : "";
   const how = launchCommand ? `, started with \`${launchCommand}\` and a written brief` : "";
   return `This session was compacted ${compactions} times and loses detail each time.${ahead}
-Say so to the user in one line of your next reply. When what is left, or what they ask
-for next, is a big job, advise them before you start it to hand it to a fresh session${how}. Until then hand off only if
-they agree.`;
+Say so to the user in one line of your next reply. When what is left, or what they ask for next, is a big job, advise
+them before you start it to hand it to a fresh session${how}. Until then hand off only if they agree.`;
 }
 
 function handoffOrder(compactions, launchCommand) {
