@@ -41,17 +41,21 @@ function handoffWarning(compactions, launchCommand) {
       : "";
   const how = launchCommand ? `, started with \`${launchCommand}\` and a written brief` : "";
   return `This session was compacted ${compactions} times and loses detail each time.${ahead}
-Say so to the user in one line of your next reply. When what is left, or what they ask for next, is a big job, advise
+Say so to the user in one line of your next reply that names Wellkept as the source. When what is left, or what they ask for next, is a big job, advise
 them before you start it to hand it to a fresh session${how}. Until then hand off only if they agree.`;
 }
 
 function handoffOrder(compactions, launchCommand) {
   return `This session was compacted ${compactions} times. The user wants work that remains moved to a fresh session now, without
-being asked. First tell them in one line that an automatic handoff has started. Answer what they are waiting for, finish
+being asked. First tell them in one line, naming Wellkept as the source, that an automatic handoff has started. Answer what they are waiting for, finish
 the step in hand and wait for your own jobs and agents. If nothing is left then, or this work was already handed over,
 say so and launch nothing. Otherwise write a handoff under ~/.local/state/handoffs/ with the goal, decisions, exact
 values, what exists and what is left, checked against the files and not recalled. Start it with
 \`${launchCommand}\`, tell the user where the work went, and stop.`;
+}
+
+function taggedAsWellkept(text) {
+  return text && `<wellkept>\n${text}\n</wellkept>`;
 }
 
 function compactionAdvice(sessionId, compactions, launchCommand) {
@@ -66,11 +70,10 @@ export function restoredContext({ sessionId, conversation, compactions, parts, b
   const { exchanges } = conversation;
   if (!exchanges.length) return "";
   const file = saveConversation(sessionId, conversation);
-  return [
+  const sections = [
     parts.includes("words") && restoredWords(exchanges, file, budget ?? WORDS_BUDGET),
     parts.includes("proposals") && answeredProposals(exchanges, budget ?? PROPOSALS_BUDGET),
     parts.includes("words") && compactionAdvice(sessionId, compactions, launchCommand),
-  ]
-    .filter(Boolean)
-    .join("\n\n");
+  ];
+  return taggedAsWellkept(sections.filter(Boolean).join("\n\n"));
 }
