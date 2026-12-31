@@ -2,8 +2,8 @@ import fs from "node:fs";
 import { stateFile, writePrivately } from "./saved-conversation.mjs";
 import { restoreFailed } from "./unfinished-restore.mjs";
 
-export const WARNING_COMPACTIONS = 5;
-const DUMB_COMPACTIONS = 7;
+export const WARNING_COMPACTIONS = 6;
+const DUMB_COMPACTIONS = 8;
 export const HANDOFF_COMPACTIONS = 9;
 
 const LEVELS = [
