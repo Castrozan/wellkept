@@ -37,7 +37,9 @@ earlier one.
 function handoffWarning(compactions, launchCommand) {
   const ahead =
     launchCommand && compactions < HANDOFF_COMPACTIONS
-      ? ` After compaction ${HANDOFF_COMPACTIONS} you will be told to hand its work to a fresh session.`
+      ? compactions === HANDOFF_COMPACTIONS - 1
+        ? " The next compaction starts an automatic handoff: its work moves to a fresh session without asking."
+        : ` After compaction ${HANDOFF_COMPACTIONS} you will be told to hand its work to a fresh session.`
       : "";
   const how = launchCommand ? `, started with \`${launchCommand}\` and a written brief` : "";
   return `This session was compacted ${compactions} times and loses detail each time.${ahead}
