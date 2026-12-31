@@ -2,13 +2,13 @@ import fs from "node:fs";
 import { stateFile, writePrivately } from "./saved-conversation.mjs";
 import { restoreFailed } from "./unfinished-restore.mjs";
 
-const FADING_COMPACTIONS = 5;
-export const WARNING_COMPACTIONS = 7;
+export const WARNING_COMPACTIONS = 5;
+const DUMB_COMPACTIONS = 7;
 export const HANDOFF_COMPACTIONS = 9;
 
 const LEVELS = [
-  { from: WARNING_COMPACTIONS, name: "dumb", color: "red" },
-  { from: FADING_COMPACTIONS, name: "fading", color: "yellow" },
+  { from: DUMB_COMPACTIONS, name: "dumb", color: "red" },
+  { from: WARNING_COMPACTIONS, name: "fading", color: "yellow" },
   { from: 1, name: "ok", color: "cyan" },
   { from: 0, name: "sharp", color: "green" },
 ];

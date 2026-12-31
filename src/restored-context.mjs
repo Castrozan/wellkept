@@ -62,7 +62,7 @@ function compactionAdvice(sessionId, compactions, launchCommand) {
     recordHandoffOrder(sessionId);
     return handoffOrder(compactions, launchCommand);
   }
-  return compactions >= WARNING_COMPACTIONS && handoffWarning(compactions, launchCommand);
+  return compactions === WARNING_COMPACTIONS && handoffWarning(compactions, launchCommand);
 }
 
 export function restoredContext({ sessionId, conversation, compactions, parts, budget, launchCommand }) {
